@@ -1,114 +1,20 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#09131c">
-<link rel="icon" href="logo.svg"><link rel="stylesheet" href="screen.css">
-<title>Gastrol · 胃镜辅助复核</title>
-<link rel="stylesheet" href="review.css">
-</head>
-<body>
-<header><div class="wrap bar">
-<div class="brand"><img src="logo.svg" alt="">Gastrol<sup>AI</sup></div>
-<nav aria-label="主导航">
-<button id="reviewTab" class="selected"><i data-i="screen"></i>检查回放</button>
-<button id="galleryTab">标注对照</button>
-<button id="qcTab">质控报告</button>
-<button id="resultsTab"><i data-i="chart"></i>模型评估</button>
-</nav>
-<div class="push bar tools"><span class="warning"><i data-i="flask"></i>研究演示</span><button id="help" title="数据与使用说明" aria-label="数据与使用说明"><i data-i="help"></i></button><button id="expand" title="全屏展示" aria-label="全屏展示"><i data-i="expand"></i></button></div>
-</div></header>
-<main class="wrap">
-<div id="error" role="alert" hidden></div>
-<noscript>请启用 JavaScript 查看预先计算的胃镜分析结果。</noscript>
-<div id="review">
-<div class="bar title"><h1>胃镜视频复核</h1><span id="current" class="meta"></span>
-<div class="push switch" id="mode" aria-label="回放模式"><button data-mode="track">病灶追踪</button><button data-mode="view">视野质控</button></div>
-<button class="action primary" id="playlist"><i data-i="play"></i>连续播放</button>
-</div>
-<div class="workspace">
-<section id="player">
-<div id="stage">
-<div id="media"><video id="video" muted playsinline preload="metadata" aria-label="当前胃镜片段"></video><div id="boxes"></div></div>
-<div class="bar lens"><span id="site"></span><span id="quality" class="push"></span></div>
-<span id="playingList" hidden>连续播放中</span>
-</div>
-<div class="deck">
-<div class="bar controls">
-<button id="play" class="mint" title="播放或暂停（空格）" aria-label="播放"></button>
-<button id="prev" title="上一帧（←）" aria-label="上一帧">❮</button>
-<button id="next" title="下一帧（→）" aria-label="下一帧">❯</button>
-<span class="time" id="time"></span>
-<div id="layers" class="switch push" aria-label="叠加图层">
-<button data-mode="track">追踪框</button><button data-mode="det">检测框</button><button data-mode="raw">原画</button></div>
-<select aria-label="回放速度" id="speed"><option value=".5">0.5×</option><option selected value="1">1.0×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select>
-<button id="cinema" title="放大视频" aria-label="放大视频"><i data-i="expand"></i></button>
-</div>
-<div class="bar chartHeader"><span class="dot"></span><span id="lineTitle"></span><strong id="score"></strong><span class="push" id="extra"></span>
-<button class="bookmarkKey" id="mark">标注帧</button></div>
-<div id="timeline"><canvas id="chart" width="1600" height="100"></canvas><div id="marks"></div><input aria-label="视频播放位置" id="seek" type="range" step="1" value="0" min="0"></div>
-<div id="ticks"></div>
-</div>
-</section>
-<aside>
-<section class="panel verify" id="verify">
-<div class="bar heading"><i data-i="grid"></i><h2>标注帧核对</h2><span class="push match">定位命中</span></div>
-<div class="pair"><div>检测框 IoU<strong id="diou"></strong></div><div>追踪框 IoU<strong id="tiou"></strong></div></div>
-<div class="bar key"><span>模型输出</span><span>人工标注</span><button class="action push" id="jump">回看标注帧</button></div>
-<p class="caption">IoU 表示两框交集与并集的面积比，达到 0.50 计为命中。每段仅一帧有标注，其余帧展示模型输出。</p>
-</section>
-<section class="panel anatomy" id="anatomy" hidden>
-<div class="bar heading"><i data-i="grid"></i><h2>标准视野覆盖</h2><div id="range" class="switch push"><button data-mode="all">全片</button><button data-mode="now">截至当前</button></div></div>
-<div class="summary bar"><strong id="nSeen"></strong>/ 22<div class="meter"><div id="meter"></div></div><span id="missing"></span></div>
-<div class="anatomyLayout"><div id="organ"></div><div id="grid"></div></div>
-<p class="caption">点击绿色视野回到首次稳定记录。未确认只表示该选段证据不足。</p>
-</section>
-<section class="panel clips">
-<div class="bar heading"><i data-i="bookmark"></i><h2>精选片段</h2><span class="push meta" id="counter"></span></div>
-<div id="bookmarks"></div>
-<div class="bar bottom"><span>从 91 组留出序列中选取</span><button id="compareBtn">查看标注对照 ›</button></div>
-</section>
-</aside>
-</div>
-<p class="note"><i data-i="info"></i><span id="reviewNote"></span></p>
-</div>
-<div id="gallery" hidden>
-<div class="bar title"><h1>标注帧对照</h1><span class="meta">同一位置比较人工框与模型输出</span><div id="galleryLayer" class="switch push"><button data-mode="det">检测框</button><button data-mode="track">追踪框</button><button data-mode="raw">原画</button></div></div>
-<div class="bar key"><span>模型输出</span><span>人工标注</span><span class="meta">点击画面回到对应帧</span></div>
-<div class="stills" id="stills"></div>
-<p class="note">图像取自四段视频的标注帧。模型只定位病灶区域，数据没有为这些框单独提供病理分期。</p>
-</div>
-<div id="qc" hidden>
-<div class="title bar"><h1>片段质控报告</h1><button id="export" class="push action">导出 JSON</button><button id="print" class="action">打印 / PDF</button></div>
-<div id="summaryDoc"></div></div>
-<div id="results" hidden>
-<div class="title bar"><h1>病灶定位评估</h1><span class="meta">Faster R-CNN · 91 组留出序列</span></div>
-<section class="panel"><div class="metrics"><div>检测 AP50<b>0.491</b></div><div>检测框命中<b>39 / 92</b></div><div>检测命中帧<b>39 / 91</b></div><div>追踪命中帧<b>35 / 91</b></div></div>
-<p class="caption">91 个标注帧共有 92 个病灶框。按检测分数 ≥ 0.50、IoU ≥ 0.50 统计检测命中，追踪按输出框 IoU ≥ 0.50 统计。回放页只选取二者均命中的 4 个示例，不能由此推算整体准确率。</p></section>
-<div class="title bar"><h1>疾病分类评估</h1><span class="meta">EndoWLI-NBI &nbsp; / &nbsp; 病例级四分类</span></div>
-<div class="bar options"><div class="switch" id="cohorts"><button data-key="oof" class="active">五折交叉验证</button><button data-key="test">独立留出</button><button data-key="pilot">原模型 · 同一留出集</button></div><span id="cohortHint" class="push"></span></div>
-<div id="stats"></div>
-<div class="resultsGrid">
-<section class="panel"><div class="bar heading"><i data-i="grid"></i><h2>病例分类结果</h2></div>
-<div id="matrix"></div><p class="caption" id="matrixNote"></p></section>
-<section class="panel"><div class="bar heading"><i data-i="chart"></i><h2>各类别召回率</h2></div><div id="classes"></div><p class="caption">EGC 为早癌，HGIN 和 LGIN 分别为高级别和低级别上皮内瘤变，IM&amp;CG 为肠化生伴慢性胃炎。</p></section>
-</div>
-<section class="panel validation"><div class="bar heading"><i data-i="screen"></i><h2>胃内视野记录</h2><span class="push meta">GastroHUN</span></div><div id="compare"></div><p class="caption">静帧与序列宏 F1 基于四人一致子集。记录命中率只统计目标视野曾被记录的片段，无法据此估算完整检查的盲区减少量。</p></section>
-<p class="note"><i data-i="info"></i>各病例对多张图像的分数取平均。数据缺少正常对照、病灶框和逐帧病理标注，结果仅限公开数据内部评估。四分类评估数据与回放视频来源不同。</p>
-</div>
-<footer><span>Gastrol &nbsp; · &nbsp; 预计算回放 &nbsp; / &nbsp; 仅供研究，禁止临床使用</span><button id="credits">影像来源与说明</button></footer>
-</main>
-<dialog id="about"><div class="bar"><h2>回放与数据说明</h2><button id="close" class="push" aria-label="关闭"><i data-i="close"></i></button></div>
-<h3>如何演示</h3><p>首页停在有人工标注的关键帧。选择“连续播放”从第一段开始轮播，或点击缩略图单独查看。空格播放或暂停，方向键逐帧移动。原始帧率未提供，本站按每秒 10 帧回放，时间均相对选段。</p>
-<h3>如何判读</h3><p>检测框来自 Faster R-CNN MobileNetV3，分数门槛为 0.50。ByteTrack 可借助低分检测继续关联。追踪分数为当前关联的检测分数。短轨迹仅表示模型关联结果。人工框只显示在标注帧，每段仅此一帧可核对。模型分数未经校准，不能解释为患癌概率。</p>
-<p>“视野质控”使用 GastroHUN ConvNeXt-Tiny 每秒分析 5 帧。最近 5 个采样点至少 4 个画质合格、同一视野分数达到 0.70 才记录。两个 ResNet-50 仅用于展示整帧分类分数，图像分类与病灶框检测是独立任务。</p>
-<h3>视频与标注</h3>
-<p>Zeng Ziyi，<a href="https://doi.org/10.6084/m9.figshare.33142637.v1" target="_blank" rel="noreferrer">Images of gastric lesions v1</a>，Figshare，2026。<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>。本站选取四组连续帧，等比例缩放、编码为无声 MP4 并叠加模型输出及标注。影像与原始标注归原作者，作者未参与本演示。</p>
-<h3>模型和评估资料</h3><p>视野评估使用 Bravo 等的 <a href="https://doi.org/10.1038/s41597-025-04401-5" target="_blank" rel="noreferrer">GastroHUN</a>，分类评估使用 Li 等的 <a href="https://doi.org/10.6084/m9.figshare.32056260.v2" target="_blank" rel="noreferrer">EndoWLI-NBI</a>。本页所有推理结果均为预计算数据，片段经过筛选，仅供研究演示。</p>
-</dialog>
-<script src="data.js"></script><script src="shared.js"></script><script src="demo.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; script-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09131c" />
+    <link rel="icon" href="logo.svg" />
+    <title>Gastrol · 胃镜辅助复核</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/index.tsx"></script>
+  </body>
+</html>

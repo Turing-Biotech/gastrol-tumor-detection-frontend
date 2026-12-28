@@ -1,0 +1,21 @@
+{
+  "name": "gastrol-tumor-detection-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Gastrol: precomputed AI-assisted review of gastric endoscopy video (SolidJS)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@solidjs/web": "2.0.6",
+    "solid-js": "2.0.6"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "typescript": "^5.9.3",
+    "vite": "8.4.6"
+  }
+}
