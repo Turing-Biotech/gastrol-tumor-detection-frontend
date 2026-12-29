@@ -1,6 +1,6 @@
 # Gastrol
 
-A static research demo for reviewing gastric endoscopy video with AI lesion localization, view coverage, and disease classification overlays. Everything on the page is precomputed; there is no backend and no model runs in the browser.
+A front-end research demo (SolidJS 2 + Vite) for reviewing gastric endoscopy video with AI lesion localization, view coverage, and disease classification overlays. Everything on the page is precomputed; there is no backend and no model runs in the browser.
 
 **Live:** https://turing-biotech.github.io/gastrol-tumor-detection-frontend/
 
@@ -66,29 +66,39 @@ Coverage hit rate only counts clips whose target view was recorded at least once
 
 ## Run it locally
 
-It is a plain static site, so any static file server works:
+The project builds with Vite. Install the Node dependencies, then use the dev server or build the production site:
 
 ```sh
 git clone https://github.com/Turing-Biotech/gastrol-tumor-detection-frontend.git
 cd gastrol-tumor-detection-frontend
-python3 -m http.server 8000
-# open http://localhost:8000
+npm install
+
+npm run dev        # dev server at http://localhost:3000
+# or
+npm run build      # tsc typecheck + vite build, output in dist/
+npm run preview    # serve the production build locally
 ```
 
-Or open `index.html` directly in a browser; the page carries a Content-Security-Policy that allows `file:` and `'self'`.
+The build script also runs the TypeScript typecheck, so `npm run build` fails on any type error. `dist/` is what GitHub Pages serves.
 
 ## Repo layout
 
 | Path | What it is |
 |---|---|
-| `index.html` | single page, all four views |
-| `screen.css` | player and workspace styling |
-| `review.css` | review-specific styling |
-| `data.js` | precomputed results, exposed as the `GASTROL` global (clips, per-frame boxes, eval tables) |
-| `shared.js` | icons, view labels, report rendering |
-| `demo.js` | player logic, tabs, annotation gallery, QC report |
-| `logo.svg` | favicon and header mark |
-| `videos/` | `clip-01` to `clip-04`, each a silent MP4 plus a poster JPG |
+| `index.html` | single page shell; mounts the Solid app into `#root` |
+| `vite.config.ts` | Vite config, sets the `base` to the GitHub Pages sub-path |
+| `src/App.tsx` | app root: header, nav, and the four views |
+| `src/controller.ts` | the player engine and all user-driven state as Solid signals |
+| `src/shared.ts` | view labels, organ SVG, chart drawing, report summaries |
+| `src/icons.tsx` | inline SVG icon set |
+| `src/types.ts` | shared TypeScript types |
+| `src/data.js` | precomputed results, exported as the `GASTROL` module (clips, per-frame boxes, eval tables) |
+| `src/data.d.ts` | type declarations for `GASTROL` |
+| `src/screen.css` | player and workspace styling |
+| `src/review.css` | review-specific styling |
+| `public/logo.svg` | favicon and header mark |
+| `public/videos/` | `clip-01` to `clip-04`, each a silent MP4 plus a poster JPG |
+| `.github/workflows/deploy.yml` | builds on push and deploys to GitHub Pages |
 
 ## Data and model sources
 
@@ -102,7 +112,7 @@ All inference results on this page are precomputed, the clips are curated, and t
 
 # Gastrol
 
-用于胃镜视频 AI 辅助复核的纯前端研究演示。页面上的全部结果都是预计算的，没有后端，浏览器里不运行任何模型。
+用于胃镜视频 AI 辅助复核的纯前端研究演示（SolidJS 2 + Vite）。页面上的全部结果都是预计算的，没有后端，浏览器里不运行任何模型。
 
 **在线：** https://turing-biotech.github.io/gastrol-tumor-detection-frontend/
 
@@ -168,29 +178,39 @@ Gastrol 回放四段胃镜短视频，在每帧上叠加模型认为的病灶位
 
 ## 本地运行
 
-纯静态站点，任意静态文件服务器即可：
+项目用 Vite 构建。先安装 Node 依赖，然后用开发服务器或构建生产站点：
 
 ```sh
 git clone https://github.com/Turing-Biotech/gastrol-tumor-detection-frontend.git
 cd gastrol-tumor-detection-frontend
-python3 -m http.server 8000
-# 打开 http://localhost:8000
+npm install
+
+npm run dev        # 开发服务器 http://localhost:3000
+# 或
+npm run build      # tsc 类型检查 + vite 构建，输出到 dist/
+npm run preview    # 本地运行生产构建
 ```
 
-也可以直接在浏览器打开 `index.html`；页面自带的 CSP 允许 `file:` 与 `'self'`。
+构建脚本会先跑 TypeScript 类型检查，所以 `npm run build` 遇类型错误会直接失败。GitHub Pages 发布的就是 `dist/`。
 
 ## 目录结构
 
 | 路径 | 说明 |
 |---|---|
-| `index.html` | 单页，含四个视图 |
-| `screen.css` | 播放器与工作区样式 |
-| `review.css` | 复核相关样式 |
-| `data.js` | 预计算结果，暴露为 `GASTROL` 全局（片段、逐帧框、评估表） |
-| `shared.js` | 图标、视野标签、报告渲染 |
-| `demo.js` | 播放器逻辑、标签页、标注对照、质控报告 |
-| `logo.svg` | 图标与页眉标识 |
-| `videos/` | `clip-01` 至 `clip-04`，每段无声 MP4 加一张海报 JPG |
+| `index.html` | 单页外壳，把 Solid 应用挂载进 `#root` |
+| `vite.config.ts` | Vite 配置，`base` 设为 GitHub Pages 子路径 |
+| `src/App.tsx` | 应用根：页眉、导航与四个视图 |
+| `src/controller.ts` | 播放器引擎与全部用户状态（Solid 信号） |
+| `src/shared.ts` | 视野标签、器官 SVG、图表绘制、报告汇总 |
+| `src/icons.tsx` | 内联 SVG 图标集 |
+| `src/types.ts` | 共享 TypeScript 类型 |
+| `src/data.js` | 预计算结果，以 `GASTROL` 模块导出（片段、逐帧框、评估表） |
+| `src/data.d.ts` | `GASTROL` 的类型声明 |
+| `src/screen.css` | 播放器与工作区样式 |
+| `src/review.css` | 复核相关样式 |
+| `public/logo.svg` | 图标与页眉标识 |
+| `public/videos/` | `clip-01` 至 `clip-04`，每段无声 MP4 加一张海报 JPG |
+| `.github/workflows/deploy.yml` | 推送时构建并发布到 GitHub Pages |
 
 ## 数据与模型来源
 
